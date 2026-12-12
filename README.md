@@ -1,56 +1,201 @@
-﻿# E-commerce API
+# E-commerce Backend API
 
-TypeScript REST API using Express, Prisma, and PostgreSQL on Neon.
+REST API for an e-commerce platform, built with Node.js, Express, TypeScript, Prisma and PostgreSQL.
 
-## Setup
+## Features
 
-1. Use Node.js 22.18 or newer and install packages with `npm install`.
-2. Configure your Neon pooled URL as `DATABASE_URL`, the direct URL as `DIRECT_URL`, and a private `JWT_SECRET` of at least 32 characters. To enable email OTP, set `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (a verified Brevo sender), and `BREVO_SENDER_NAME`. Cloudinary values are `cloudinaryApiKey`, `cloudinaryApiSecret`, and `cloudinaryCloudName`.
-3. Generate Prisma Client: `npm run db:generate`.
-4. Create and apply the first migration: `npm run db:migrate -- --name init`.
-5. Start the API with `npm run dev`.
+- Sign up with OTP email verification (emails sent through Brevo)
+- Login with a JWT stored in an httpOnly cookie
+- Role-based access control (USER and ADMIN)
+- Product catalogue with categories, search and image uploads (Cloudinary)
+- Shopping cart with stock checks
+- Order management: checkout, order history, cancellation and admin status updates
+- Request validation with Joi
+- Interactive API documentation with Swagger
+
+## Tech stack
+
+| Area | Tool |
+|---|---|
+| Runtime | Node.js, Express 5 |
+| Language | TypeScript |
+| Database | PostgreSQL (Supabase) with Prisma ORM |
+| Auth | JWT, bcryptjs, cookie-parser |
+| Validation | Joi |
+| Email | Brevo |
+| Uploads | Multer, Cloudinary |
+| Docs | swagger-jsdoc, swagger-ui-express |
+| Tooling | ESLint, tsx |
+
+## Project structure
+
+```
+src/
+├── controllers/   # Request handlers (auth, cart, category, order, product)
+├── routes/        # Route definitions
+├── middleware/    # Authentication, uploads, validation
+├── services/      # Email and cart logic
+├── utils/         # OTP generation and email template
+├── validators/    # Joi schemas
+├── docs/          # Swagger documentation (YAML)
+├── app.ts         # Express app setup
+├── server.ts      # Server entry point
+├── prisma.ts      # Prisma client
+├── brevo.ts       # Brevo email client
+├── cloudinary.ts  # Cloudinary configuration
+└── swagger.ts     # Swagger setup
+prisma/            # Schema and migrations
+```
+
+## Getting started
+
+### Requirements
+
+- Node.js 18 or newer
+- A PostgreSQL database (for example a free Supabase project)
+- A Brevo account with a verified sender email
+- A Cloudinary account
+
+### Setup
+
+1. Clone the repository and install the packages:
+
+   ```bash
+   git clone https://github.com/prince0538/ecommerce-backend.git
+   cd ecommerce-backend
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and fill in your values (see below).
+
+3. Create the database tables:
+
+   ```bash
+   npx prisma migrate dev
+   ```
+
+4. Start the server:
+
+   ```bash
+   npm run dev
+   ```
+
+The API runs on the port set in `.env`. Check it at `GET /health`.
+
+### Environment variables
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Long random string used to sign tokens |
+| `PORT` | Port the server listens on |
+| `NODE_ENV` | `development` or `production` |
+| `CLIENT_URL` | Address of the frontend, used for CORS and cookies |
+| `BREVO_API_KEY` | Brevo API key |
+| `BREVO_SENDER_EMAIL` | Sender address verified in Brevo |
+| `BREVO_SENDER_NAME` | Sender name shown in emails |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the server with auto-reload |
+| `npm run lint` | Check the code with ESLint |
+| `npm run lint:fix` | Fix lint problems automatically |
 
 ## API documentation
 
-Open Swagger UI at `http://localhost:3000/api-docs` while the API is running. The OpenAPI 3.0 specification is also available as JSON at `http://localhost:3000/api-docs.json`.
+Swagger is available at `/api-docs` while the server is running.
 
-Use the **Authorize** button in Swagger UI to provide the bearer token returned by sign-up or sign-in for protected endpoints. All accounts have the `USER` role. Product and category routes are read-only; product creation is an internal backend operation and is not exposed over HTTP.
+## Authentication
 
-Auth endpoints:
+Login sets an httpOnly cookie named `token`. Protected routes also accept an `Authorization: Bearer <token>` header, which is useful for testing in Postman.
 
-- `POST /api/auth/signup` accepts `email`, `password`, and `fullName`, then emails a verification code.
-- `POST /api/auth/verify-email` accepts `email` and `otp`; successful verification returns a bearer token.
-- `POST /api/auth/resend-verification` accepts `email` and resends a verification code if the account needs one.
-- `POST /api/auth/signin` accepts `email` and `password`.
-- `POST /api/auth/forgot-password` accepts `email` and emails a reset code when the account exists.
-- `POST /api/auth/reset-password` accepts `email`, `otp`, and the new `password`.
-- `POST /api/auth/change-password` requires a bearer token and accepts `currentPassword` and `newPassword`.
+The frontend must send credentials with every request (`credentials: 'include'` with fetch, or `withCredentials: true` with axios) and must run at the address set in `CLIENT_URL`.
 
-Passwords must be at least 12 characters and no more than 72 UTF-8 bytes. OTP codes expire after 10 minutes, can be used once, and allow five verification attempts. OTP endpoints are rate-limited. Signup and password reset require Brevo to be configured.
+New users must verify their email with a 6-digit code before they can log in. Codes expire after 10 minutes, and five wrong attempts lock the code.
 
-All accounts have the `USER` role. Products are read through the public catalog endpoints; product creation is available to backend code through `src/services/product.service.ts` and is not exposed as an HTTP endpoint. Run `npm run db:deploy` to apply the role and email-verification migrations.
+### Creating an admin
 
-## Project layout
+Everyone who signs up is a USER. To make an admin, sign up and verify, then change that user's `role` to `ADMIN` in the database, and log in again to get a new token.
 
-```text
-src/
-  config/       database.ts, environment.ts
-  controllers/ auth, user, product, category, cart, order, payment, review
-  services/    auth, emailOtp, user, product, category, cart, order, payment
-  routes/      auth, user, product, category, cart, order, payment, review
-  middlewares/ auth, error, upload
-  validators/  auth, product, order, user
-  utils/       generateToken, sendEmail, emailTemplates, password, apiResponse
-  types/       express.d.ts
-  app.ts
-  server.ts
-prisma/
-  schema.prisma
-.env
-.env.example
-package.json
-tsconfig.json
-README.md
-```
+## Endpoints
 
-Authentication includes Brevo-powered email verification and password recovery. Run `npm run db:deploy` to apply committed migrations in a deployment environment.
+All routes start with `/api/v1`.
+
+### Auth
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/auth/signup` | Public |
+| POST | `/auth/verify-otp` | Public |
+| POST | `/auth/resend-otp` | Public |
+| POST | `/auth/login` | Public |
+| POST | `/auth/logout` | Public |
+| GET | `/auth/me` | Logged in |
+
+### Users
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/users` | Admin |
+| GET | `/users/profile` | Logged in |
+| PUT | `/users/profile` | Logged in |
+| DELETE | `/users/profile` | Logged in |
+
+### Categories
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/categories` | Public |
+| GET | `/categories/:id` | Public |
+| POST | `/categories` | Admin |
+| PUT | `/categories/:id` | Admin |
+| DELETE | `/categories/:id` | Admin |
+
+### Products
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/products` (`?search=`, `?categoryId=`) | Public |
+| GET | `/products/:id` | Public |
+| POST | `/products` | Admin |
+| PUT | `/products/:id` | Admin |
+| DELETE | `/products/:id` | Admin |
+
+### Cart
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/cart` | Logged in |
+| POST | `/cart/items` | Logged in |
+| PUT | `/cart/items/:productId` | Logged in |
+| DELETE | `/cart/items/:productId` | Logged in |
+| DELETE | `/cart` | Logged in |
+
+### Orders
+
+| Method | Path | Access |
+|---|---|---|
+| POST | `/orders` (checkout from the cart) | Logged in |
+| GET | `/orders` | Logged in |
+| GET | `/orders/:id` | Owner or admin |
+| POST | `/orders/:id/cancel` | Owner or admin |
+| GET | `/orders/admin/all` | Admin |
+| PUT | `/orders/:id/status` | Admin |
+
+## Notes
+
+- Prices are whole numbers in kobo (`250000` is ₦2,500).
+- Order statuses: `PENDING`, `PAID`, `SHIPPED`, `DELIVERED`, `CANCELLED`.
+- Checkout reduces stock, and cancelling a pending order puts it back.
+- There is no payment gateway yet. Orders start as `PENDING`, and an admin marks them `PAID`.
+
+## Troubleshooting
+
+- **`P1001: Can't reach database server`**: your network may block port 5432. Try another network or a phone hotspot, and use the Session pooler connection string from Supabase.
+- **Cookie not saved**: the frontend must run at `CLIENT_URL` and send credentials with each request.
+- **No email arrives**: check that the sender is verified in Brevo, and look in the spam folder.

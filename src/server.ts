@@ -1,16 +1,21 @@
-import { app } from './app.js';
-import { env } from './config/environment.js';
-import { prisma } from './config/database.js';
+import 'dotenv/config';
+import './cloudinary';
+import app from './app';
+import prisma from './prisma';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`App listening on port ${env.PORT}`);
-});
+const port = process.env.PORT || 3002;
 
-const shutdown = () => {
-  server.close(() => {
-    void prisma.$disconnect().finally(() => process.exit(0));
+async function start() {
+  try {
+    await prisma.$connect();
+    console.log('Connected to database');
+  } catch (error) {
+    console.error('Database connection failed:', error);
+  }
+
+  app.listen(port, () => {
+    console.log(`Listening on port: ${port}`);
   });
-};
+}
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+start();

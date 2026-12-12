@@ -1,7 +1,7 @@
-node_modules/
-.tooling/
-dist/
+node_modules
+# Keep environment variables out of version control
 .env
-coverage/
-*.log
-.DS_Store
+
+assets
+
+/generated/prisma

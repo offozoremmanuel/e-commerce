@@ -97,8 +97,10 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string, format: uuid }
-          example: 8dbc486d-663f-4515-8314-4553856238ec
+          schema:
+            type: string
+            format: uuid
+            example: '8dbc486d-663f-4515-8314-4553856238ec'
       responses:
         '200':
           description: Order retrieved successfully
@@ -121,8 +123,10 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string, format: uuid }
-          example: 8dbc486d-663f-4515-8314-4553856238ec
+          schema:
+            type: string
+            format: uuid
+            example: '8dbc486d-663f-4515-8314-4553856238ec'
       responses:
         '200':
           description: Payment initialized successfully
@@ -131,10 +135,10 @@ paths:
               schema:
                 type: object
                 properties:
-                  authorizationUrl: { type: string, format: uri }
+                  authorizationUrl: { type: string, format: uri, example: 'https://checkout.paystack.com/checkout-session-123' }
                   reference:
                     type: string
-                    example: 8dbc486d-663f-4515-8314-4553856238ec-1730000000000
+                    example: '8dbc486d-663f-4515-8314-4553856238ec-1730000000000'
         '400':
           description: The order is cancelled, already paid, or is cash on delivery
         '401':
@@ -154,8 +158,10 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string, format: uuid }
-          example: 8dbc486d-663f-4515-8314-4553856238ec
+          schema:
+            type: string
+            format: uuid
+            example: '8dbc486d-663f-4515-8314-4553856238ec'
       requestBody:
         required: true
         content:
@@ -192,8 +198,10 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string, format: uuid }
-          example: 8dbc486d-663f-4515-8314-4553856238ec
+          schema:
+            type: string
+            format: uuid
+            example: '8dbc486d-663f-4515-8314-4553856238ec'
       requestBody:
         required: true
         content:
@@ -230,8 +238,10 @@ paths:
         - name: id
           in: path
           required: true
-          schema: { type: string, format: uuid }
-          example: 8dbc486d-663f-4515-8314-4553856238ec
+          schema:
+            type: string
+            format: uuid
+            example: '8dbc486d-663f-4515-8314-4553856238ec'
       responses:
         '200':
           description: Order cancelled successfully

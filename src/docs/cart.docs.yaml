@@ -18,25 +18,25 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
+                      id: { type: string, format: uuid, example: '7e2b3fd1-4c5a-4e89-b1d0-6f3a8c2d9e10' }
                       total: { type: integer, description: Cart total in kobo, example: 5000000 }
                       items:
                         type: array
                         items:
                           type: object
                           properties:
-                            id: { type: string, format: uuid }
-                            cartId: { type: string, format: uuid }
-                            productId: { type: string, format: uuid }
-                            quantity: { type: integer, example: 2 }
+                            id: { type: string, format: uuid, example: 'b1a24d80-2e63-49d7-a8cb-31d2f7095c44' }
+                            cartId: { type: string, format: uuid, example: '7e2b3fd1-4c5a-4e89-b1d0-6f3a8c2d9e10' }
+                            productId: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
+                            quantity: { type: integer, minimum: 1, maximum: 100, example: 2 }
                             product:
                               type: object
                               properties:
-                                id: { type: string, format: uuid }
+                                id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                                 name: { type: string, example: 'Classic Sneakers' }
                                 price: { type: integer, description: Price in kobo, example: 2500000 }
-                                stock: { type: integer, example: 30 }
-                                imageUrl: { type: string, example: 'https://res.cloudinary.com/demo/image/upload/sneakers.jpg' }
+                                stock: { type: integer, minimum: 0, example: 30 }
+                                imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/sneakers.jpg' }
         '401':
           description: Not logged in
         '500':
@@ -80,6 +80,7 @@ paths:
                 productId:
                   type: string
                   format: uuid
+                  example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
                 quantity:
                   type: integer
                   minimum: 1
@@ -97,17 +98,18 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
-                      cartId: { type: string, format: uuid }
-                      productId: { type: string, format: uuid }
-                      quantity: { type: integer, example: 2 }
+                      id: { type: string, format: uuid, example: 'b1a24d80-2e63-49d7-a8cb-31d2f7095c44' }
+                      cartId: { type: string, format: uuid, example: '7e2b3fd1-4c5a-4e89-b1d0-6f3a8c2d9e10' }
+                      productId: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
+                      quantity: { type: integer, minimum: 1, maximum: 100, example: 2 }
                       product:
                         type: object
                         properties:
-                          id: { type: string, format: uuid }
+                          id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                           name: { type: string, example: 'Classic Sneakers' }
-                          price: { type: integer, example: 2500000 }
-                          stock: { type: integer, example: 30 }
+                          price: { type: integer, description: Price in kobo, example: 2500000 }
+                          stock: { type: integer, minimum: 0, example: 30 }
+                          imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/sneakers.jpg' }
         '400':
           description: Validation error, or the quantity exceeds the available stock
           content:
@@ -140,9 +142,11 @@ paths:
         - name: productId
           in: path
           required: true
+          description: ID of the product in the cart
           schema:
             type: string
             format: uuid
+            example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
       requestBody:
         required: true
         content:
@@ -169,17 +173,18 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
-                      cartId: { type: string, format: uuid }
-                      productId: { type: string, format: uuid }
-                      quantity: { type: integer, example: 3 }
+                      id: { type: string, format: uuid, example: 'b1a24d80-2e63-49d7-a8cb-31d2f7095c44' }
+                      cartId: { type: string, format: uuid, example: '7e2b3fd1-4c5a-4e89-b1d0-6f3a8c2d9e10' }
+                      productId: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
+                      quantity: { type: integer, minimum: 1, maximum: 100, example: 3 }
                       product:
                         type: object
                         properties:
-                          id: { type: string, format: uuid }
+                          id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                           name: { type: string, example: 'Classic Sneakers' }
-                          price: { type: integer, example: 2500000 }
-                          stock: { type: integer, example: 30 }
+                          price: { type: integer, description: Price in kobo, example: 2500000 }
+                          stock: { type: integer, minimum: 0, example: 30 }
+                          imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/sneakers.jpg' }
         '400':
           description: Validation error, or the quantity exceeds the available stock
           content:
@@ -209,9 +214,11 @@ paths:
         - name: productId
           in: path
           required: true
+          description: ID of the product to remove
           schema:
             type: string
             format: uuid
+            example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
       responses:
         '200':
           description: Item removed from cart successfully

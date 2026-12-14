@@ -11,6 +11,7 @@ paths:
           description: Search text. Every word must appear in the product name, in any order, ignoring capital letters.
           schema:
             type: string
+            example: 'Classic sneakers'
         - name: categoryId
           in: query
           required: false
@@ -32,19 +33,19 @@ paths:
                     items:
                       type: object
                       properties:
-                        id: { type: string, format: uuid }
+                        id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                         name: { type: string, example: 'Classic Sneakers' }
                         description: { type: string, nullable: true, example: 'Comfortable everyday sneakers' }
                         price: { type: integer, description: Price in kobo, example: 2500000 }
                         stock: { type: integer, example: 30 }
-                        imageUrl: { type: string, example: 'https://res.cloudinary.com/demo/image/upload/sneakers.jpg' }
-                        categoryId: { type: string, format: uuid }
-                        createdAt: { type: string, format: date-time }
-                        updatedAt: { type: string, format: date-time }
+                        imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/sneakers.jpg' }
+                        categoryId: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
+                        createdAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
+                        updatedAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
                         category:
                           type: object
                           properties:
-                            id: { type: string, format: uuid }
+                            id: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
                             name: { type: string, example: 'Shoes' }
         '400':
           description: Invalid query parameters
@@ -91,10 +92,12 @@ paths:
                 categoryId:
                   type: string
                   format: uuid
+                  example: '8dbc486d-663f-4515-8314-4553856238ec'
                 imageUrl:
                   type: string
                   format: binary
                   description: Product image file
+                  example: iphone-15.jpg
       responses:
         '201':
           description: Product created successfully
@@ -107,15 +110,15 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
+                      id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                       name: { type: string, example: 'iPhone 15' }
                       description: { type: string, nullable: true, example: 'Latest Apple smartphone' }
                       price: { type: integer, description: Price in kobo, example: 150000 }
                       stock: { type: integer, example: 10 }
-                      imageUrl: { type: string, example: 'https://res.cloudinary.com/demo/image/upload/iphone.jpg' }
-                      categoryId: { type: string, format: uuid }
-                      createdAt: { type: string, format: date-time }
-                      updatedAt: { type: string, format: date-time }
+                      imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/iphone.jpg' }
+                      categoryId: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
+                      createdAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
+                      updatedAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
         '400':
           description: Image missing, required fields missing, or price or stock is not a whole number
           content:
@@ -150,6 +153,7 @@ paths:
           schema:
             type: string
             format: uuid
+            example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
       responses:
         '200':
           description: Product retrieved successfully
@@ -162,19 +166,19 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
+                      id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                       name: { type: string, example: 'Classic Sneakers' }
                       description: { type: string, nullable: true, example: 'Comfortable everyday sneakers' }
                       price: { type: integer, description: Price in kobo, example: 2500000 }
                       stock: { type: integer, example: 30 }
-                      imageUrl: { type: string, example: 'https://res.cloudinary.com/demo/image/upload/sneakers.jpg' }
-                      categoryId: { type: string, format: uuid }
-                      createdAt: { type: string, format: date-time }
-                      updatedAt: { type: string, format: date-time }
+                      imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/sneakers.jpg' }
+                      categoryId: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
+                      createdAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
+                      updatedAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
                       category:
                         type: object
                         properties:
-                          id: { type: string, format: uuid }
+                          id: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
                           name: { type: string, example: 'Shoes' }
         '400':
           description: Invalid product id
@@ -201,6 +205,7 @@ paths:
           schema:
             type: string
             format: uuid
+            example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
       requestBody:
         required: true
         content:
@@ -225,6 +230,7 @@ paths:
                 categoryId:
                   type: string
                   format: uuid
+                  example: '8dbc486d-663f-4515-8314-4553856238ec'
       responses:
         '200':
           description: Product updated successfully
@@ -237,15 +243,15 @@ paths:
                   data:
                     type: object
                     properties:
-                      id: { type: string, format: uuid }
+                      id: { type: string, format: uuid, example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6' }
                       name: { type: string, example: 'iPhone 15 Pro' }
                       description: { type: string, nullable: true, example: 'Updated description' }
                       price: { type: integer, description: Price in kobo, example: 180000 }
                       stock: { type: integer, example: 20 }
-                      imageUrl: { type: string, example: 'https://res.cloudinary.com/demo/image/upload/iphone.jpg' }
-                      categoryId: { type: string, format: uuid }
-                      createdAt: { type: string, format: date-time }
-                      updatedAt: { type: string, format: date-time }
+                      imageUrl: { type: string, format: uri, example: 'https://res.cloudinary.com/demo/image/upload/v1234567890/iphone.jpg' }
+                      categoryId: { type: string, format: uuid, example: '8dbc486d-663f-4515-8314-4553856238ec' }
+                      createdAt: { type: string, format: date-time, example: '2026-12-14T10:30:00Z' }
+                      updatedAt: { type: string, format: date-time, example: '2026-12-14T11:45:00Z' }
         '400':
           description: Validation error or invalid id
         '401':
@@ -275,6 +281,7 @@ paths:
           schema:
             type: string
             format: uuid
+            example: '3d8f91a2-7b6c-4a30-9e15-c0b2d5a781f6'
       responses:
         '200':
           description: Product deleted successfully

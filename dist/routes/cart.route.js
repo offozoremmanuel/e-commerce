@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const cart_controller_1 = require("../controllers/cart.controller");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const validate_middleware_1 = require("../middleware/validate.middleware");
+const schemas_1 = require("../validators/schemas");
+const router = (0, express_1.Router)();
+router.use(auth_middleware_1.authenticate);
+router.get('/', cart_controller_1.getCart);
+router.post('/items', (0, validate_middleware_1.validate)(schemas_1.addCartItemSchema), cart_controller_1.addItemToCart);
+router.put('/items/:productId', (0, validate_middleware_1.validate)(schemas_1.productIdParamSchema, 'params'), (0, validate_middleware_1.validate)(schemas_1.updateCartItemSchema), cart_controller_1.updateItem);
+router.delete('/items/:productId', (0, validate_middleware_1.validate)(schemas_1.productIdParamSchema, 'params'), cart_controller_1.removeItem);
+router.delete('/', cart_controller_1.clearCart);
+exports.default = router;

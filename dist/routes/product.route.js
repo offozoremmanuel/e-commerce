@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const product_controller_1 = require("../controllers/product.controller");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const validate_middleware_1 = require("../middleware/validate.middleware");
+const schemas_1 = require("../validators/schemas");
+const upload_middleware_1 = require("../middleware/upload.middleware");
+const router = (0, express_1.Router)();
+router.get('/', (0, validate_middleware_1.validate)(schemas_1.productQuerySchema, 'query'), product_controller_1.getProducts);
+router.get('/:id', (0, validate_middleware_1.validate)(schemas_1.idParamSchema, 'params'), product_controller_1.getProduct);
+router.post('/', auth_middleware_1.authenticate, (0, auth_middleware_1.authorize)('ADMIN'), (0, validate_middleware_1.validate)(schemas_1.createProductSchema), upload_middleware_1.upload.single('imageUrl'), product_controller_1.createProduct);
+router.put('/:id', auth_middleware_1.authenticate, (0, auth_middleware_1.authorize)('ADMIN'), (0, validate_middleware_1.validate)(schemas_1.idParamSchema, 'params'), (0, validate_middleware_1.validate)(schemas_1.updateProductSchema), product_controller_1.updateProduct);
+router.delete('/:id', auth_middleware_1.authenticate, (0, auth_middleware_1.authorize)('ADMIN'), (0, validate_middleware_1.validate)(schemas_1.idParamSchema, 'params'), product_controller_1.deleteProduct);
+exports.default = router;

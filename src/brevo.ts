@@ -12,6 +12,6 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
         email: process.env.BREVO_SENDER_EMAIL as string,
     };
     message.to = [{ email: to }];
-
+    
     return emailApi.sendTransacEmail(message);
 };

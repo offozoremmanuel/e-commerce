@@ -5,10 +5,11 @@ import prisma from '../prisma';
 import { sendOtpEmail } from '../services/email.service';
 import { generateOtp } from '../utils/otp.utils';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { error } from 'console';
 
 export const signUp = async (req: Request, res: Response) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password,role} = req.body;
         if (!name || !email || !password) {
             return res.status(400).json({
                 error: 'name, email password are required'
@@ -32,6 +33,7 @@ export const signUp = async (req: Request, res: Response) => {
                 name: name.trim(),
                 email: email.toLowerCase(),
                 password: hashedPassword,
+                role: role ?? 'USER',
                 otpHash,
                 otpExpires
             }
@@ -48,7 +50,8 @@ export const signUp = async (req: Request, res: Response) => {
                 role: user.role
             }
         })
-    } catch {
+    } catch (error) {
+        console.log('Error signing up user:', error);
         res.status(500).json({
             error: 'Something went wrong'
         })

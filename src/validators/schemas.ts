@@ -14,6 +14,7 @@ export const signupSchema = Joi.object({
         .messages({
             'string.pattern.base': 'password must contain at least one letter and one number',
         }),
+    role: Joi.string().valid('USER', 'ADMIN').default('USER'),
 });
 
 export const loginSchema = Joi.object({

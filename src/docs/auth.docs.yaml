@@ -14,6 +14,11 @@ paths:
                 name: { type: string, example: Enzo Fernandez }
                 email: { type: string, format: email, example: enzofernandez@gmail.com }
                 password: { type: string, format: password, example: Fernandez@12 }
+                role:
+                  type: string
+                  enum: [USER, ADMIN]
+                  default: USER
+                  example: USER
       responses:
         '201':
           description: User created successfully; an OTP is sent by email

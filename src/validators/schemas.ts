@@ -37,7 +37,6 @@ export const createProductSchema = Joi.object({
     description: Joi.string().trim().max(1000).allow('', null),
     price: Joi.number().integer().min(0).required(),
     stock: Joi.number().integer().min(0).default(0),
-    imageUrl: Joi.string().uri().required(),
     categoryId: uuid.required(),
 });
 

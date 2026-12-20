@@ -25,8 +25,8 @@ router.post(
     '/',
     authenticate,
     authorize('ADMIN'),
-    validate(createProductSchema),
     upload.single('imageUrl'),
+    validate(createProductSchema),
     createProduct
 );
 router.put(
